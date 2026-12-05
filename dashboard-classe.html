@@ -348,7 +348,7 @@ let R = [], LISTE = [], DEMO = false, PW = '', timer = null;
 function vals(rs, idl) { const a = []; rs.forEach(r => idl.forEach(id => { const v = +r.rep[id]; if (v >= 1 && v <= 5) a.push(v); })); return a; }
 function stat(a) { const n = a.length, c = [0, 0, 0, 0, 0]; a.forEach(v => c[v - 1]++); const mean = n ? a.reduce((x, y) => x + y, 0) / n : NaN; const sd = n ? Math.sqrt(a.reduce((q, v) => q + (v - mean) ** 2, 0) / n) : NaN; return { n, c, mean, sd, sat: n ? (c[3] + c[4]) / n : NaN, low: n ? (c[0] + c[1]) / n : NaN }; }
 const band = m => !isFinite(m) ? 3 : m < 2.5 ? 1 : m < 3.25 ? 2 : m < 3.75 ? 3 : m < 4.25 ? 4 : 5;
-const word = m => ['', 'préoccupant', 'fragile', 'moyen', 'bon', 'très bon'][band(m)];
+const word = m => !isFinite(m) ? 'en attente' : ['', 'préoccupant', 'fragile', 'moyen', 'bon', 'très bon'][band(m)];
 const S = idl => stat(vals(R, idl));
 const sid = id => stat(vals(R, [id]));
 const personMean = (r, idl) => { const a = vals([r], idl); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : NaN; };
