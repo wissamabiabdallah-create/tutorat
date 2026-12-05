@@ -74,6 +74,8 @@ button:disabled{opacity:.55}
 .done .btns{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .foot{text-align:center;color:var(--gris);font-size:12.5px;margin-top:20px}
 @media(min-width:700px){body{font-size:18px}.idrow{grid-template-columns:2fr 1fr}.q{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:center}.q .t{margin:0}.rate label{height:46px;font-size:19px}.ends{display:none}.card{padding:18px 20px}header.top img.l1{height:38px}header.top img.l2{height:54px}header.top .c b{font-size:21px}}
+.todo{display:flex;flex-wrap:wrap;gap:6px}.todo button{min-height:40px;font-size:14.5px;padding:0 12px;border-radius:8px}.todo button span{display:inline-block;min-width:22px;margin-left:6px;padding:1px 6px;border-radius:10px;background:#fdeceb;color:var(--err);font-size:12.5px}
+.done{text-align:left}.done h2{color:var(--ok)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -96,17 +98,16 @@ button:disabled{opacity:.55}
  <div class="msg" id="msg" role="alert"></div>
 </form>
 <div class="card done" id="done">
- <h2>Merci pour ta participation !</h2>
- <p id="doneTxt"></p>
- <div class="btns"><button class="sec" id="dl2" type="button">Télécharger mes réponses</button><button class="sec" id="cp" type="button">Copier mes réponses</button></div>
+ <h2>Vos réponses sont envoyées.</h2>
+ <p id="doneTxt">Pour changer une réponse, revenez à la question, modifiez-la et envoyez de nouveau.</p>
+ <div class="btns"><button class="sec" id="edit" type="button">Modifier mes réponses</button></div>
 </div>
 <p class="foot">Questionnaire confidentiel · Professeur tuteur · Collège Mariste Champville<br>Tes réponses sont gardées sur ce téléphone pendant que tu remplis.</p>
 </div>
 <div class="nav" id="nav"><div class="in"><button type="button" class="sec" id="prev">Retour</button><button type="button" id="next">Commencer</button></div></div>
 
 <script>
-/* ====== RÉGLAGE : adresse du script Google (Apps Script) qui reçoit les réponses ======
-   Laisser vide tant que le tableau de bord n'est pas branché : l'élève télécharge alors son fichier. */
+/* ====== RÉGLAGE : adresse du script Google (Apps Script) qui reçoit les réponses ====== */
 const ENDPOINT = "https://script.google.com/macros/s/AKfycbwj39HokSiMbuoaOGk6KWjIAycdhO2Yttnw8_pdC-fMErbscUdi4zUxn3qHeAwd4MmG/exec";
 const CLASSE = "2 As A";
 const VERSION = "2026-12";
@@ -146,7 +147,8 @@ STEPS.push({label:"Début",html:`
   <p>Il est <b>nominatif et confidentiel</b> : seuls le professeur tuteur et le délégué de classe liront tes réponses ; elles ne seront pas montrées aux autres élèves. Réponds sincèrement et avec respect : on évalue des situations et des méthodes de travail, pas des personnes.</p>
   <p><b>Comment répondre ?</b> Pour chaque affirmation, touche une note de <b>1 à 5</b>. Tu avances par étapes avec le bouton « Suivant » ; tes réponses sont gardées si tu quittes la page.</p>
   <div class="scale"><div><b>1</b>Pas du tout d'accord</div><div><b>2</b>Plutôt pas d'accord</div><div><b>3</b>Moyen</div><div><b>4</b>Plutôt d'accord</div><div><b>5</b>Tout à fait d'accord</div></div>
-  <p style="margin-top:10px"><b>5 est la meilleure note</b> et <b>1 la plus basse</b>. Si une matière ne te concerne pas, passe-la sans répondre.</p>
+  <p style="margin-top:10px"><b>5 est la meilleure note</b> et <b>1 la plus basse</b>.</p>
+  <p><b>Toutes les questions sont obligatoires</b>, y compris pour chaque matière. Tu peux passer d'une étape à l'autre librement, même sans avoir répondu ; l'envoi ne sera possible qu'une fois tout rempli.</p>
  </div>
  <div class="card"><div class="idrow">
    <div><label for="nom">Nom et prénom *</label><input type="text" id="nom" name="nom" autocomplete="name" autocapitalize="words" enterkeyhint="done"></div>
@@ -158,9 +160,9 @@ for(const [code,o] of Object.entries(LIK)){n++;
   req:o.items.map((_,i)=>code+(i+1))});
 }
 MATS.forEach(([code,nom],k)=>{
- STEPS.push({label:nom,html:(k===0?`<h2 class="part">Partie 4 · Les matières</h2><div class="card intro"><p>Pour chaque matière, donne ton avis sur la méthode de travail et sur les méthodes pédagogiques du professeur. Tu peux aussi écrire un commentaire.</p><p style="font-size:15px"><b>Rappel :</b> « méthode de travail » = comment le professeur organise le cours, explique et donne du travail. « Méthodes pédagogiques » = les moyens utilisés : exercices, activités, expériences, simulations, travaux de groupe, supports…</p><p style="font-size:15px">Une matière qui ne te concerne pas : touche « Suivant » sans répondre.</p></div>`:"")+
+ STEPS.push({label:nom,html:(k===0?`<h2 class="part">Partie 4 · Les matières</h2><div class="card intro"><p>Pour chaque matière, donne ton avis sur la méthode de travail et sur les méthodes pédagogiques du professeur. Tu peux aussi écrire un commentaire.</p><p style="font-size:15px"><b>Rappel :</b> « méthode de travail » = comment le professeur organise le cours, explique et donne du travail. « Méthodes pédagogiques » = les moyens utilisés : exercices, activités, expériences, simulations, travaux de groupe, supports…</p><p style="font-size:15px"><b>Toutes les matières sont obligatoires.</b></p></div>`:"")+
   `<h2 class="part">${k+1}/${MATS.length} · ${esc(nom)}</h2><div class="card">${LEG}`+MAT_ITEMS.map((t,i)=>qHTML(code,i,t)).join("")+comment(code,"Un commentaire sur cette matière")+`</div>`,
-  req:[],optional:true,group:"Matières"});
+  req:MAT_ITEMS.map((_,i)=>code+(i+1)),group:"Matières"});
 });
 STEPS.push({label:"Pour terminer",html:`<h2 class="part">Partie 5 · Pour terminer</h2><div class="card">${LEG}`+FIN_ITEMS.map((t,i)=>qHTML("FIN",i,t)).join("")+FREE.map(([id,l])=>comment(id,l)).join("")+`</div>`,
   req:FIN_ITEMS.map((_,i)=>"FIN"+(i+1)),last:true});
@@ -202,47 +204,49 @@ function show(i,scroll=true){
  save();
 }
 function missing(i){const d=collect();return STEPS[i].req.filter(id=>!(id in d.reponses));}
-function guard(i){
- if(STEPS[i].name&&!f.nom.value.trim()){msg.className="msg err";msg.textContent="Écris ton nom et ton prénom pour continuer.";f.nom.focus();return false;}
- const m=missing(i);
+function mark(i,still){
  document.querySelectorAll(".q.miss").forEach(e=>e.classList.remove("miss"));
- if(m.length){m.forEach(id=>document.querySelector(`[data-q="${id}"]`).classList.add("miss"));
-  document.querySelector(`[data-q="${m[0]}"]`).scrollIntoView({behavior:"smooth",block:"center"});
-  msg.className="msg err";msg.textContent=m.length===1?"Il manque 1 note (en rouge).":"Il manque "+m.length+" notes (en rouge).";return false;}
- return true;
+ const m=missing(i);m.forEach(id=>document.querySelector(`[data-q="${id}"]`).classList.add("miss"));
+ if(m.length&&!still)setTimeout(()=>document.querySelector(`[data-q="${m[0]}"]`).scrollIntoView({behavior:"smooth",block:"center"}),60);
+ return m;
 }
-f.addEventListener("input",e=>{const q=e.target.closest("[data-q]");if(q){q.classList.remove("miss");if(!document.querySelector(".step.on .q.miss"))msg.textContent="";}save();});
+function nameOk(){if(f.nom.value.trim())return true;msg.className="msg err";msg.textContent="Écris ton nom et ton prénom pour continuer.";f.nom.focus();return false;}
+f.addEventListener("input",e=>{const q=e.target.closest("[data-q]");if(q){q.classList.remove("miss");if(!document.querySelector(".q.miss")&&!msg.querySelector("button"))msg.textContent="";}save();});
 prev.onclick=()=>{if(cur>0)show(cur-1)};
 next.onclick=()=>{
- if(!guard(cur))return;
- if(STEPS[cur].last)return submit();
+ if(cur===0&&!nameOk())return;
+ if(STEPS[cur].last)return trySubmit();
  show(cur+1);
 };
 f.addEventListener("submit",e=>{e.preventDefault();next.click();});
 f.nom.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();next.click();}});
-
-function download(d){
- const blob=new Blob([JSON.stringify(d,null,2)],{type:"application/json"});
- const a=document.createElement("a");const nm=(d.nom||"eleve").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"_");
- a.href=URL.createObjectURL(blob);a.download="questionnaire_"+nm+".json";document.body.appendChild(a);a.click();a.remove();
+msg.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;const i=+b.dataset.go;show(i);if(i===0){nameOk();}else mark(i);});
+function trySubmit(){
+ const todo=STEPS.map((s,i)=>({i,s,n:i?missing(i).length:0})).filter(x=>x.n);
+ const noName=!f.nom.value.trim();
+ if(noName||todo.length){
+  const tot=todo.reduce((a,x)=>a+x.n,0);
+  msg.className="msg err";
+  msg.innerHTML=`<p style="margin:0 0 8px">Tu ne peux pas encore envoyer : ${noName?"ton nom est manquant"+(tot?" et ":""):""}${tot?(tot===1?"il manque 1 réponse":"il manque "+tot+" réponses"):""}. Touche une partie pour la compléter :</p><div class="todo">`+
+   (noName?`<button type="button" class="sec" data-go="0">Nom et prénom</button>`:"")+
+   todo.map(x=>`<button type="button" class="sec" data-go="${x.i}">${esc(x.s.label)} <span>${x.n}</span></button>`).join("")+`</div>`;
+  if(STEPS[cur].last)mark(cur,true);
+  setTimeout(()=>msg.scrollIntoView({behavior:"smooth",block:"center"}),60);
+  return;
+ }
+ submit();
 }
 async function submit(){
- const d=collect();let sent=false;
- next.disabled=true;prev.disabled=true;
- if(ENDPOINT){next.textContent="Envoi en cours…";
-  try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});sent=true;}
-  catch(err){msg.className="msg err";msg.textContent="L'envoi a échoué. Ton fichier est téléchargé : envoie-le au professeur tuteur.";next.disabled=false;prev.disabled=false;next.textContent="Réessayer l'envoi";download(d);return;}
- }
- const done=document.getElementById("done");
- document.getElementById("doneTxt").textContent=sent?"Tes réponses ont bien été envoyées au professeur tuteur et au délégué.":"Ton fichier de réponses vient d'être téléchargé. Envoie-le au professeur tuteur (par Teams) pour qu'il soit pris en compte.";
- if(!sent)download(d);
- f.style.display="none";document.getElementById("nav").style.display="none";done.style.display="block";
- document.getElementById("pb").style.width="100%";document.getElementById("pl").textContent="Terminé";document.getElementById("pp").textContent="";
+ const d=collect();
+ next.disabled=true;prev.disabled=true;next.textContent="Envoi en cours…";
+ try{await fetch(ENDPOINT,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});}
+ catch(err){msg.className="msg err";msg.textContent="L'envoi a échoué. Vérifie ta connexion internet puis touche de nouveau « Envoyer mes réponses ».";next.disabled=false;prev.disabled=false;next.textContent="Envoyer mes réponses";return;}
+ next.disabled=false;prev.disabled=false;
+ f.style.display="none";document.getElementById("nav").style.display="none";document.getElementById("done").style.display="block";
+ document.getElementById("pb").style.width="100%";document.getElementById("pl").textContent="Envoyé";document.getElementById("pp").textContent="";
  window.scrollTo({top:0});
- try{localStorage.removeItem(KEY)}catch(e){}
- document.getElementById("dl2").onclick=()=>download(d);
- document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(d));document.getElementById("cp").textContent="Copié ✓";}catch(e){}};
 }
+document.getElementById("edit").onclick=()=>{document.getElementById("done").style.display="none";f.style.display="";document.getElementById("nav").style.display="";show(1);};
 show(restore(),false);var bt=document.getElementById('boot');if(bt)bt.style.display='none';
 </script>
 </body>
