@@ -301,7 +301,7 @@ const THEMES = [
 const CRIT = [["Je comprends bien les explications du professeur.", "Compréhension", "C"], ["La méthode de travail du professeur (organisation du cours, façon d'expliquer, exemples) me convient.", "Méthode de travail", "M"],
  ["Les méthodes pédagogiques utilisées (exercices, activités, expériences, simulations, travaux de groupe, supports) me conviennent.", "Méthodes pédagogiques", "P"],
  ["Le rythme du cours et la quantité de travail demandée sont adaptés.", "Rythme et charge", "R"], ["Je peux poser des questions et recevoir de l'aide quand j'en ai besoin.", "Aide et questions", "A"], ["Je suis globalement satisfait(e) de cette matière.", "Satisfaction globale", "S"]];
-const MATS = [["MAT", "Mathématiques"], ["PHY", "Physique"], ["CHI", "Chimie"], ["SVT", "Sciences de la vie et de la Terre"], ["ARA", "Langue arabe"], ["FRA", "Langue française"], ["ANG", "Langue anglaise"], ["HGE", "Histoire et géographie"], ["INF", "Informatique"], ["EDC", "Éducation civique"], ["EPS", "Éducation physique et sportive"]];
+const MATS = [["MAT", "Mathématiques"], ["PHY", "Physique"], ["CHI", "Chimie"], ["SVT", "Sciences de la vie et de la Terre"], ["ARA", "Langue arabe"], ["FRA", "Langue française"], ["ANG", "Langue anglaise"], ["HIS", "Histoire"], ["GEO", "Géographie"], ["CIV", "Civisme"], ["NST", "NST"], ["CAT", "Catéchèse"], ["EPS", "Éducation physique et sportive"]];
 const FIN = [["Dans l'ensemble, je suis satisfait(e) de cette année scolaire jusqu'à maintenant.", "Satisfaction de l'année"], ["Je me sens motivé(e) pour la suite de l'année.", "Motivation"]];
 const FREE = { FIN_FORTS: "Points forts", FIN_AMELIO: "À améliorer", FIN_MESSAGE: "Suggestions" };
 const THT = Object.fromEntries(THEMES.map(t => [t.id, t]));
@@ -322,11 +322,11 @@ function demoData() {
  const N = 24, list = [], rows = [];
  for (let i = 1; i <= N; i++) list.push({ classe: CLASSE, nom: 'Élève ' + String(i).padStart(2, '0'), prenom: '' });
  const base = { AMB: [4.2, 3.9, 3.6, 3.8, 4.1, 3.7], DIS: [3.1, 3.6, 2.4, 3.3, 3.9, 3.5, 3.0], APP: [4.3, 4.0, 2.8, 3.9, 3.4, 4.0, 3.6, 3.5, 3.2] };
- const mb = { MAT: 3.6, PHY: 4.3, CHI: 3.3, SVT: 3.9, ARA: 3.4, FRA: 3.7, ANG: 4.0, HGE: 3.0, INF: 4.1, EDC: 3.5, EPS: 4.5 };
+ const mb = { MAT: 3.6, PHY: 4.3, CHI: 3.3, SVT: 3.9, ARA: 3.4, FRA: 3.7, ANG: 4.0, HIS: 3.0, GEO: 3.2, CIV: 3.5, NST: 4.1, CAT: 3.8, EPS: 4.5 };
  const co = [0, 0, 0.1, -0.4, 0.1, 0.1];
- const tw = { 'CHI0': -0.35, 'MAT3': -0.4, 'HGE3': -0.5, 'ANG2': 0.25, 'PHY2': 0.2, 'ARA1': -0.3 };
+ const tw = { 'CHI0': -0.35, 'MAT3': -0.4, 'HIS3': -0.5, 'ANG2': 0.25, 'PHY2': 0.2, 'ARA1': -0.3 };
  const skip = new Set([3, 11, 19]);
- const comments = { 1: { AMB: "On s'entend bien en général, surtout quand on travaille en groupe.", PHY: "Les simulations m'aident à comprendre avant de faire les exercices." }, 2: { DIS: "Certains bavardent trop pendant les explications, c'est difficile de suivre.", HGE: "Beaucoup de par cœur et trop de leçons à apprendre d'un coup." },
+ const comments = { 1: { AMB: "On s'entend bien en général, surtout quand on travaille en groupe.", PHY: "Les simulations m'aident à comprendre avant de faire les exercices." }, 2: { DIS: "Certains bavardent trop pendant les explications, c'est difficile de suivre.", HIS: "Beaucoup de par cœur et trop de leçons à apprendre d'un coup." },
   4: { APP: "Il y a deux ou trois groupes qui restent toujours entre eux." }, 5: { MAT: "Le cours va un peu trop vite sur les nouveaux chapitres.", FIN_FORTS: "L'entraide avant les contrôles." }, 6: { CHI: "Je comprends mieux avec des expériences, il y en a peu." },
   7: { DIS: "Les sanctions ne sont pas toujours les mêmes pour tout le monde.", AMB: "L'ambiance change beaucoup d'une heure à l'autre selon le professeur." }, 8: { ANG: "Les activités à l'oral sont motivantes.", FIN_AMELIO: "Plus de calme en classe et moins de devoirs en même temps." },
   9: { APP: "Quand quelqu'un a un problème, les autres l'aident volontiers.", EPS: "Très bonne ambiance, on bouge et on s'amuse." }, 10: { PHY: "J'aimerais plus d'exercices corrigés en classe.", FIN_MESSAGE: "Pouvoir réviser avec des corrigés avant les contrôles." },
@@ -336,7 +336,7 @@ function demoData() {
   const mood = gauss() * 0.5, grp = i % 2, rep = {};
   const v = b => Math.max(1, Math.min(5, Math.round(b + mood + gauss() * 0.8)));
   Object.keys(base).forEach(t => base[t].forEach((b, j) => { let bb = b; if (t === 'APP' && j === 2) bb = grp ? 2.0 : 3.9; rep[t + (j + 1)] = v(bb); }));
-  MATS.forEach(([c], k) => { if ((c === 'EDC' || c === 'INF') && rnd() < 0.2) return; if (rnd() < 0.04) return; CRIT.forEach((_, j) => { rep[c + (j + 1)] = v(mb[c] + co[j] + (tw[c + (j + 1)] || 0) + (c === 'MAT' && j === 3 ? -0.4 : 0) + (c === 'HGE' && j === 3 ? -0.5 : 0) + (c === 'CHI' && j === 0 ? -0.35 : 0)); }); });
+  MATS.forEach(([c], k) => { if ((c === 'CIV' || c === 'CAT') && rnd() < 0.2) return; if (rnd() < 0.04) return; CRIT.forEach((_, j) => { rep[c + (j + 1)] = v(mb[c] + co[j] + (tw[c + (j + 1)] || 0) + (c === 'MAT' && j === 3 ? -0.4 : 0) + (c === 'HIS' && j === 3 ? -0.5 : 0) + (c === 'CHI' && j === 0 ? -0.35 : 0)); }); });
   rep.FIN1 = v(3.9); rep.FIN2 = v(3.7);
   rows.push({ updated: Date.now() - Math.floor(rnd() * 4.8 * 86400000) - 3600000, nom: list[i - 1].nom, prenom: '', rep, com: comments[i] || {} });
  }
@@ -620,7 +620,7 @@ function csvDownload(lines, name) {
  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
 }
 /* ====== Tableau de bord : mosaïque de tuiles agrandissables ====== */
-const MS = { MAT: 'Maths', PHY: 'Physique', CHI: 'Chimie', SVT: 'SVT', ARA: 'Arabe', FRA: 'Français', ANG: 'Anglais', HGE: 'Hist-Géo', INF: 'Informatique', EDC: 'Éd. civique', EPS: 'EPS' };
+const MS = { MAT: 'Maths', PHY: 'Physique', CHI: 'Chimie', SVT: 'SVT', ARA: 'Arabe', FRA: 'Français', ANG: 'Anglais', HIS: 'Histoire', GEO: 'Géographie', CIV: 'Civisme', NST: 'NST', CAT: 'Catéchèse', EPS: 'EPS' };
 const LEGK = 'C compréhension · M méthode de travail · P pédagogie · R rythme et charge · A aide · S satisfaction';
 const EXPAND = {};
 function tile(key, title, s, m, q, body, o) {
