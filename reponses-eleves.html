@@ -527,8 +527,15 @@ function pupils() {
  const mapR = {}; R.forEach(r => mapR[norm(fullName(r))] = r);
  const names = LISTE.length ? LISTE.map(x => ({ nom: ((x.prenom ? x.prenom + ' ' : '') + x.nom).trim(), key: norm((x.prenom ? x.prenom + ' ' : '') + x.nom) })) : R.map(r => ({ nom: fullName(r), key: norm(fullName(r)) }));
  const seen = new Set(), out = [];
+ /* nom incomplet ou mal orthographié (ex. « serena » pour « EL HAJAL Serena ») : rattaché à l'élève de la liste
+    dont le nom contient tous ses mots, s'il n'y en a qu'un et qu'il n'a pas déjà sa propre réponse */
+ const used = new Set();
+ names.forEach(x => { if (mapR[x.key]) used.add(x.key); });
+ R.forEach(r => { const k = norm(fullName(r)); if (names.some(x => x.key === k)) return; const w = k.split(' ').filter(Boolean); if (!w.length) return;
+  const c = names.filter(x => !mapR[x.key] && w.every(t => x.key.split(' ').includes(t)));
+  if (c.length === 1 && !used.has(c[0].key)) { mapR[c[0].key] = r; used.add(c[0].key); used.add('r:' + k); } });
  names.sort((a, b) => a.nom.localeCompare(b.nom, 'fr')).forEach((x, i) => { seen.add(x.key); out.push({ n: x.nom, r: mapR[x.key] }); });
- R.forEach(r => { if (!seen.has(norm(fullName(r)))) out.push({ n: fullName(r), r }); });
+ R.forEach(r => { const k = norm(fullName(r)); if (!seen.has(k) && !used.has('r:' + k)) out.push({ n: fullName(r), r }); });
  return out;
 }
 function elevesSection() {
