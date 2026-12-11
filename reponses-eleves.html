@@ -301,7 +301,7 @@ const THEMES = [
 const CRIT = [["Je comprends bien les explications du professeur.", "Compréhension", "C"], ["La méthode de travail du professeur (organisation du cours, façon d'expliquer, exemples) me convient.", "Méthode de travail", "M"],
  ["Les méthodes pédagogiques utilisées (exercices, activités, expériences, simulations, travaux de groupe, supports) me conviennent.", "Méthodes pédagogiques", "P"],
  ["Le rythme du cours et la quantité de travail demandée sont adaptés.", "Rythme et charge", "R"], ["Je peux poser des questions et recevoir de l'aide quand j'en ai besoin.", "Aide et questions", "A"], ["Je suis globalement satisfait(e) de cette matière.", "Satisfaction globale", "S"]];
-const MATS = [["MAT", "Mathématiques"], ["PHY", "Physique"], ["CHI", "Chimie"], ["SVT", "Sciences de la vie et de la Terre"], ["ARA", "Langue arabe"], ["FRA", "Langue française"], ["ANG", "Langue anglaise"], ["HIS", "Histoire"], ["GEO", "Géographie"], ["CIV", "Civisme"], ["NST", "NST"], ["CAT", "Catéchèse"], ["EPS", "Éducation physique et sportive"]];
+const MATS = [["MAT", "Mathématiques"], ["PHY", "Physique"], ["CHI", "Chimie"], ["SVT", "Sciences de la vie et de la Terre"], ["ARA", "Langue arabe"], ["FRA", "Langue française"], ["ANG", "Langue anglaise"], ["HIS", "Histoire"], ["GEO", "Géographie"], ["CIV", "Civisme"], ["ECO", "Économie"], ["SOC", "Sociologie"], ["NST", "NST"], ["CAT", "Catéchèse"], ["EPS", "Éducation physique et sportive"]];
 const FIN = [["Dans l'ensemble, je suis satisfait(e) de cette année scolaire jusqu'à maintenant.", "Satisfaction de l'année"], ["Je me sens motivé(e) pour la suite de l'année.", "Motivation"]];
 const FREE = { FIN_FORTS: "Points forts", FIN_AMELIO: "À améliorer", FIN_MESSAGE: "Suggestions" };
 const THT = Object.fromEntries(THEMES.map(t => [t.id, t]));
@@ -322,7 +322,7 @@ function demoData() {
  const N = 24, list = [], rows = [];
  for (let i = 1; i <= N; i++) list.push({ classe: CLASSE, nom: 'Élève ' + String(i).padStart(2, '0'), prenom: '' });
  const base = { AMB: [4.2, 3.9, 3.6, 3.8, 4.1, 3.7], DIS: [3.1, 3.6, 2.4, 3.3, 3.9, 3.5, 3.0], APP: [4.3, 4.0, 2.8, 3.9, 3.4, 4.0, 3.6, 3.5, 3.2] };
- const mb = { MAT: 3.6, PHY: 4.3, CHI: 3.3, SVT: 3.9, ARA: 3.4, FRA: 3.7, ANG: 4.0, HIS: 3.0, GEO: 3.2, CIV: 3.5, NST: 4.1, CAT: 3.8, EPS: 4.5 };
+ const mb = { MAT: 3.6, PHY: 4.3, CHI: 3.3, SVT: 3.9, ARA: 3.4, FRA: 3.7, ANG: 4.0, HIS: 3.0, GEO: 3.2, CIV: 3.5, ECO: 3.6, SOC: 3.4, NST: 4.1, CAT: 3.8, EPS: 4.5 };
  const co = [0, 0, 0.1, -0.4, 0.1, 0.1];
  const tw = { 'CHI0': -0.35, 'MAT3': -0.4, 'HIS3': -0.5, 'ANG2': 0.25, 'PHY2': 0.2, 'ARA1': -0.3 };
  const skip = new Set([3, 11, 19]);
@@ -604,7 +604,7 @@ const RADLAB = ['Ambiance', 'Discipline', 'Unité', 'Matières', 'Année'];
 const GROUPS = () => THEMES.map(t => ({ lab: t.nav, col: t.col, ids: t.ids, short: t.items.map(i => i[1]), full: t.items.map(i => i[0]), rot: true }))
  .concat(MATS.map(([c, n]) => ({ lab: MS[c], col: 'var(--mat)', ids: matIds(c), short: CRIT.map(x => x[2]), full: CRIT.map(x => n + ' · ' + x[1]), rot: false })))
  .concat([{ lab: 'Année', col: 'var(--d4)', ids: ['FIN1', 'FIN2'], short: FIN.map(f => f[1]), full: FIN.map(f => f[0]), rot: true }]);
-const MS = { MAT: 'Maths', PHY: 'Physique', CHI: 'Chimie', SVT: 'SVT', ARA: 'Arabe', FRA: 'Français', ANG: 'Anglais', HIS: 'Histoire', GEO: 'Géographie', CIV: 'Civisme', NST: 'NST', CAT: 'Catéchèse', EPS: 'EPS' };
+const MS = { MAT: 'Maths', PHY: 'Physique', CHI: 'Chimie', SVT: 'SVT', ARA: 'Arabe', FRA: 'Français', ANG: 'Anglais', HIS: 'Histoire', GEO: 'Géographie', CIV: 'Civisme', ECO: 'Économie', SOC: 'Sociologie', NST: 'NST', CAT: 'Catéchèse', EPS: 'EPS' };
 const okv = v => v >= 1 && v <= 5;
 const dots = v => !okv(v) ? '<span class="dots na">—</span>' : `<span class="dots" role="img" aria-label="${v} sur 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v ? 'on' : ''}"${i <= v ? ` style="background:var(--d${v})"` : ''}></i>`).join('')}</span>`;
 const sg = d => (d > 0 ? '+' : '') + f1(d);
